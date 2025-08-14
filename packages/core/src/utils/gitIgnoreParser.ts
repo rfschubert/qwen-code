@@ -29,9 +29,34 @@ export class GitIgnoreParser implements GitIgnoreFilter {
     // Always ignore .git directory regardless of .gitignore content
     this.addPatterns(['.git']);
 
-    const patternFiles = ['.gitignore', path.join('.git', 'info', 'exclude')];
+    this.loadAllGitIgnores(this.projectRoot);
+
+    const patternFiles = [path.join('.git', 'info', 'exclude')];
     for (const pf of patternFiles) {
       this.loadPatterns(pf);
+    }
+  }
+
+  private loadAllGitIgnores(startDir: string): void {
+    const gitignorePath = path.join(startDir, '.gitignore');
+    if (fs.existsSync(gitignorePath)) {
+      const content = fs.readFileSync(gitignorePath, 'utf-8');
+      const patterns = (content ?? '')
+        .split('\n')
+        .map((p) => p.trim())
+        .filter((p) => p !== '' && !p.startsWith('#'))
+        .map((p) => {
+          return path.join(path.relative(this.projectRoot, startDir), p);
+        });
+      this.addPatterns(patterns);
+    }
+
+    const entries = fs.readdirSync(startDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (entry.name === '.git') continue;
+        this.loadAllGitIgnores(path.join(startDir, entry.name));
+      }
     }
   }
 

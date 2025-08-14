@@ -49,6 +49,7 @@ node_modules/
 .env
 `;
       await createTestFile('.gitignore', gitignoreContent);
+      await createTestFile('src/.gitignore', '*.tmp');
 
       parser.loadGitRepoPatterns();
 
@@ -58,6 +59,7 @@ node_modules/
         '*.log',
         '/dist',
         '.env',
+        'src/*.tmp',
       ]);
       expect(parser.isIgnored(path.join('node_modules', 'some-lib'))).toBe(
         true,
@@ -65,6 +67,7 @@ node_modules/
       expect(parser.isIgnored(path.join('src', 'app.log'))).toBe(true);
       expect(parser.isIgnored(path.join('dist', 'index.js'))).toBe(true);
       expect(parser.isIgnored('.env')).toBe(true);
+      expect(parser.isIgnored(path.join('src', 'test.tmp'))).toBe(true);
     });
 
     it('should handle git exclude file', async () => {
@@ -127,6 +130,7 @@ src/*.tmp
       expect(parser.isIgnored(path.join('dist', 'bundle.js'))).toBe(true);
       expect(parser.isIgnored('.env')).toBe(true);
       expect(parser.isIgnored(path.join('config', '.env'))).toBe(false); // .env is anchored to root
+      expect(parser.isIgnored(path.join('src', 'test.tmp'))).toBe(true);
     });
 
     it('should ignore files with path-specific patterns', () => {

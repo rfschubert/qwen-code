@@ -15,6 +15,7 @@ export interface FilterFilesOptions {
   respectGeminiIgnore?: boolean;
 }
 
+
 export class FileDiscoveryService {
   private gitIgnoreFilter: GitIgnoreFilter | null = null;
   private geminiIgnoreFilter: GitIgnoreFilter | null = null;
@@ -109,3 +110,4 @@ export class FileDiscoveryService {
     return this.geminiIgnoreFilter?.getPatterns() ?? [];
   }
 }
+
